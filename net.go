@@ -107,23 +107,23 @@ func DeleteBridge() {
 func InitNetwork(name string, pid int) string {
 	// 获取容器网络空间
 	netSpace := fmt.Sprintf("/proc/%d/ns/net", pid)
-	// 创建双向网络连接
+	// 创建双向网络接口
 	vethIn, vethOut := fmt.Sprintf("%s_in", name), fmt.Sprintf("%s_out", name)
 	err := exec.Command("ip", "link", "add", vethIn, "type", "veth", "peer", "name", vethOut).Run()
 	HandleErr(err)
-	// 把双向网络的一段放入网络空间
+	// 把双向网络的一端放入容器网络空间
 	err = exec.Command("ip", "link", "set", vethIn, "netns", strconv.Itoa(pid)).Run()
 	HandleErr(err)
 	// 把网络接口的另一端放入网桥
 	err = exec.Command("brctl", "addif", bridgeName, vethOut).Run()
 	HandleErr(err)
-	// 对网络空间内的一端配置上线
+	// 对容器网络空间内的一端配置ip并启用
 	ip := AllocateIP()
 	err = exec.Command("nsenter", "--net="+netSpace, "ip", "addr", "add", ip, "dev", vethIn).Run()
 	HandleErr(err)
 	err = exec.Command("nsenter", "--net="+netSpace, "ip", "link", "set", vethIn, "up").Run()
 	HandleErr(err)
-	// 启动连接网桥的一端
+	// 启动连接网桥的一端网络接口
 	err = exec.Command("ip", "link", "set", vethOut, "up").Run()
 	HandleErr(err)
 	return ip
