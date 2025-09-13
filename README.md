@@ -1,7 +1,7 @@
 ## 参考
 [自己动手写Docker.pdf](%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%E5%86%99Docker.pdf)<br>
 https://github.com/HobbyBear/tinydocker<br>
-https://github.com/lixd/mydocker
+https://github.com/lixd/mydocker （推荐）
 ## 实现指令
 > 依赖 [busybox.tar](busybox.tar) 作为基础环境，只支持在 Linux 上运行
 
